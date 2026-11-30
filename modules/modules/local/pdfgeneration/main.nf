@@ -2,7 +2,6 @@ process PDFGENERATION {
     tag "$meta.id"
     label 'process_single'
 
-    // TODO nf-core: See section in main README for further information regarding finding and adding container addresses to the section below.
         conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
         'oras://community.wave.seqera.io/library/img2pdf:0.6.3--2be3aecfa2d8ba62' :
@@ -10,13 +9,12 @@ process PDFGENERATION {
 
 
     input:
-    tuple val(meta), path()
+    tuple val(meta), path(pngs)
 
     output:
     
-    tuple val(meta), path("*.bam"), emit: bam
-    
-    tuple val("${task.process}"), val('pdfgeneration'), eval("pdfgeneration --version"), topic: versions, emit: versions_pdfgeneration
+    tuple val(meta), path("*.pdf"), emit: btk_reports_pdf
+    tuple val("${task.process}"), val('img2pdf'), eval("img2pdf --version | sed 's/^img2pdf //'"), topic: versions, emit: versions_img2pdf
 
     when:
     task.ext.when == null || task.ext.when
@@ -27,11 +25,7 @@ process PDFGENERATION {
     
 
     """
-    pdfgeneration \\
-        $args \\
-        -@ $task.cpus \\
-        -o ${prefix}.bam \\
-        $bam
+    img2pdf *.png -o ${prefix}_btk_reports.pdf
     """
 
     stub:
@@ -40,6 +34,6 @@ process PDFGENERATION {
     """
     echo $args
     
-    touch ${prefix}.bam
+    touch ${prefix}_btk_reports.pdf
     """
 }

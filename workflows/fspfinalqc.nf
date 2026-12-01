@@ -8,6 +8,7 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_fspfinalqc_pipeline'
+include { BTKREPORTGENERATION    } from '../subworkflows/local/btkreportgeneration'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,6 +36,12 @@ workflow FSPFINALQC {
     ch_samplesheet_reads_fasta.view { item -> "reads_fasta: ${item}" } // to be removed
     ch_samplesheet_busco_btk.view   { item -> "busco_btk:   ${item}" } // to be removed
     ch_samplesheet_btk_plots.view   { item -> "btk_plots:   ${item}" } // to be removed
+
+
+     //
+    // SUBWORKFLOW: merge pngs into single pdf report
+    //
+    BTKREPORTGENERATION(ch_samplesheet_btk_plots)
 
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
